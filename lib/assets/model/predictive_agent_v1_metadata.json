@@ -1,0 +1,67 @@
+{
+  "model_version": "1.0",
+  "description": "Predictive Agent — on-device behavioral model",
+  "input_shape": [
+    1,
+    12
+  ],
+  "feature_names": [
+    "sin_hour",
+    "cos_hour",
+    "sin_day_of_month",
+    "cos_day_of_month",
+    "sin_day_of_week",
+    "cos_day_of_week",
+    "wifi_trust_score",
+    "activity_is_automotive",
+    "activity_is_walking",
+    "activity_is_stationary",
+    "battery_level",
+    "is_charging"
+  ],
+  "preprocessing": {
+    "time_encoding": {
+      "formula": "sin/cos of (value / period * 2*pi)",
+      "hour_period": 24,
+      "day_of_month_period": 31,
+      "day_of_week_period": 7
+    },
+    "wifi_encoding": {
+      "type": "lookup",
+      "known_networks": {
+        "Home_Wifi_5G": 1.0,
+        "Home_Wifi_2.4G": 1.0,
+        "Work_Wifi": 0.5
+      },
+      "unknown_or_cellular": 0.0
+    },
+    "activity_encoding": "one-hot [AUTOMOTIVE, WALKING, STATIONARY]",
+    "battery_level": "float in [0.0, 1.0], passthrough",
+    "is_charging": "boolean cast to 1.0 / 0.0"
+  },
+  "outputs": {
+    "output_buy": {
+      "type": "sigmoid",
+      "description": "Probability of a payment"
+    },
+    "output_shop": {
+      "type": "softmax",
+      "description": "Shop class probabilities (argmax -> shop ID)"
+    },
+    "output_amount": {
+      "type": "relu",
+      "description": "Normalized amount. Multiply by output_amount_max_baht to get ฿."
+    }
+  },
+  "output_amount_max_baht": 2000.0,
+  "shop_id_mapping": {
+    "NONE": 0,
+    "001-Starbucks": 1,
+    "002-StreetFood": 2,
+    "003-FoodCourt": 3,
+    "004-Fuji": 4,
+    "005-MK-Gold": 5,
+    "006-Shopee": 6,
+    "007-Lazada": 7
+  }
+}
